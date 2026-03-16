@@ -2,8 +2,8 @@ import type {Metadata} from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Surprise Toot',
-  description: 'A simple surprise gift app',
+  title: 'A Special Gift For You',
+  description: 'You have received a mystery gift! Open it to reveal your surprise.',
 };
 
 export default function RootLayout({
