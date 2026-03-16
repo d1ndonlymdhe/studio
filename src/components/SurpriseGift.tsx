@@ -10,35 +10,22 @@ export function SurpriseGift() {
   const [isOpened, setIsOpened] = useState(false);
 
   const playToot = useCallback(async () => {
+    // Start audio context on user interaction
     await Tone.start();
     
-    // Simple synthesis for a "toot" sound using Tone.js
-    // Changed Tone.LowpassFilter to Tone.Filter with "lowpass" type for compatibility with Tone.js v14/v15
-    const filter = new Tone.Filter(200, "lowpass").toDestination();
-    const synth = new Tone.NoiseSynth({
-      noise: { type: "brown" },
-      envelope: {
-        attack: 0.05,
-        decay: 0.2,
-        sustain: 0,
-        release: 0.1
-      }
-    }).connect(filter);
-
-    const oscillator = new Tone.Oscillator({
-      frequency: 60,
-      type: "sawtooth",
-      volume: -10
-    }).connect(filter).start();
-
-    synth.triggerAttackRelease("4n");
+    // Create a player for the external sound file
+    const player = new Tone.Player("https://www.myinstants.com/media/sounds/dry-fart.mp3").toDestination();
     
+    // Wait for the audio buffer to be loaded from the network
+    await Tone.loaded();
+    
+    // Play the sound
+    player.start();
+
+    // Cleanup the player instance after it finishes playing
     setTimeout(() => {
-      oscillator.stop();
-      oscillator.dispose();
-      synth.dispose();
-      filter.dispose();
-    }, 500);
+      player.dispose();
+    }, 3000);
   }, []);
 
   const handleClick = async () => {
@@ -46,7 +33,7 @@ export function SurpriseGift() {
     
     setIsOpening(true);
     
-    // Confirmation animation delay
+    // Animation delay to match the opening effect
     setTimeout(async () => {
       await playToot();
       setIsOpening(false);
