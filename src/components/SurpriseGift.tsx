@@ -13,7 +13,8 @@ export function SurpriseGift() {
     await Tone.start();
     
     // Simple synthesis for a "toot" sound using Tone.js
-    const filter = new Tone.LowpassFilter(200).toDestination();
+    // Changed Tone.LowpassFilter to Tone.Filter with "lowpass" type for compatibility with Tone.js v14/v15
+    const filter = new Tone.Filter(200, "lowpass").toDestination();
     const synth = new Tone.NoiseSynth({
       noise: { type: "brown" },
       envelope: {
