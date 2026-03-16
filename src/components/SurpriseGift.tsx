@@ -1,41 +1,36 @@
+
 "use client";
 
-import React, { useState, useCallback } from 'react';
-import * as Tone from 'tone';
+import React, { useState, useRef } from 'react';
 import { Gift } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export function SurpriseGift() {
   const [isOpening, setIsOpening] = useState(false);
   const [isOpened, setIsOpened] = useState(false);
+  const audioRef = useRef<HTMLAudioElement>(null);
 
-  const playToot = useCallback(async () => {
-    // Start audio context on user interaction
-    await Tone.start();
-    
-    // Create a player for the external sound file
-    const player = new Tone.Player("https://www.myinstants.com/media/sounds/dry-fart.mp3").toDestination();
-    
-    // Wait for the audio buffer to be loaded from the network
-    await Tone.loaded();
-    
-    // Play the sound
-    player.start();
-
-    // Cleanup the player instance after it finishes playing
-    setTimeout(() => {
-      player.dispose();
-    }, 3000);
-  }, []);
-
-  const handleClick = async () => {
+  const handleClick = () => {
     if (isOpening) return;
+
+    // Safari workaround: Calling .load() immediately on user gesture 
+    // "unlocks" the audio element so it can be played later in a timeout.
+    if (audioRef.current) {
+      audioRef.current.currentTime = 0;
+      audioRef.current.load();
+    }
     
     setIsOpening(true);
     
     // Animation delay to match the opening effect
-    setTimeout(async () => {
-      await playToot();
+    setTimeout(() => {
+      if (audioRef.current) {
+        audioRef.current.play().catch(err => {
+          // Play might still fail if interaction wasn't direct enough, 
+          // but .load() handles most cases.
+          console.error("Audio playback failed:", err);
+        });
+      }
       setIsOpening(false);
       setIsOpened(true);
       
@@ -85,6 +80,14 @@ export function SurpriseGift() {
       <p className="text-muted-foreground font-medium text-sm animate-pulse">
         Click to reveal your surprise
       </p>
+
+      {/* Hidden audio element */}
+      <audio 
+        ref={audioRef}
+        src="https://www.myinstants.com/media/sounds/dry-fart.mp3"
+        preload="auto"
+        className="hidden"
+      />
     </div>
   );
 }
